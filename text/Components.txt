@@ -1,0 +1,91 @@
+"use client";
+2
+
+3
+import { useEffect, useState } from "react";
+4
+
+5
+export default function ClimaEnPlanta() {
+6
+  const [temperatura, setTemperatura] = useState(null);
+7
+  const [error, setError] = useState("");
+8
+
+9
+  useEffect(() => {
+10
+    let ignore = false;
+11
+
+12
+    async function llamarApiClima() {
+13
+      try {
+14
+        const API_KEY = "5adc3c574dade8c0f8b3d097bd79c3c2";
+15
+        const lat = 42.85; // Latitud de Vitoria
+16
+        const lon = -2.67; // Longitud
+17
+        const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`;
+18
+        const respuesta = await fetch(url);
+19
+        if (!respuesta.ok) {
+20
+          throw new Error(`HTTP ${respuesta.status}`);
+21
+        }
+22
+        const data = await respuesta.json();
+23
+        if (!ignore) {
+24
+          setTemperatura(data?.main?.temp ?? null);
+25
+        }
+26
+      } catch (err) {
+27
+        if (!ignore) {
+28
+          setError(err instanceof Error ? err.message : "Error desconocido");
+29
+        }
+30
+      }
+31
+    }
+32
+
+33
+    llamarApiClima();
+34
+
+35
+    return () => {
+36
+      ignore = true;
+37
+    };
+38
+  }, []);
+39
+
+40
+  return (
+41
+    <p className="p-2">
+42
+      Estado externo:{" "}
+43
+      {error ? `Error: ${error}` : temperatura ?? "Cargando..."} °C
+44
+    </p>
+45
+  );
+46
+}
